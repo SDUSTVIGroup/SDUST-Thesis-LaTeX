@@ -1,0 +1,369 @@
+%---------------------------------------------------------------------------%
+%->> Chapter 2: Examples of Common Typesetting Elements
+%---------------------------------------------------------------------------%
+\chapter{常用排版元素示例}\label{chap:elements}
+\echapter{Examples of Common Typesetting Elements}
+
+本章以可直接复用的标准源码范例，依次演示山东科技大学学位论文排版中的高频核心元素，涵盖双语章节标题、数学公式与自定义符号宏、变量注释表自动收集、定理环境、三线表与跨页长表格、多格式插图与原生矢量绘图、算法伪代码、代码清单以及符合 GB/T 7714-2015 规范的参考文献引用方式。
+
+\bisection{章节标题与中英文目录}{Section Headings and Bilingual Table of Contents}
+
+本模板在标准 \texttt{ctexbook} 标题体系基础上扩展了双语目录支持，确保正文各章与一级节自动同步写入中文目录与英文目录（Contents）。各级标题的标准用法如下：
+
+\begin{itemize}
+    \item \textbf{章标题（一级）}：依次使用 \verb|\chapter{中文章题}\label{chap:...}| 与 \verb|\echapter{English Chapter Title}|。正文采用黑体小二加粗左对齐，英文章题自动按「章号 + 空格 + 英文题名」排版并写入英文目录。
+    \item \textbf{节标题（二级）}：使用 \verb|\bisection{中文}{English}| 命令。正文中以「中文节题 （English Section Title）」形式单行显示，中文目录仅收录中文节题，英文目录仅收录英文节题。若需不编号且不入目录的双语标题，可使用 \verb|\bisectionstar| 命令。
+    \item \textbf{小节与四级标题}：使用标准 \verb|\subsection|（黑体四号）和 \verb|\subsubsection|（黑体小四号），默认目录仅收录至一级节，故不占用目录篇幅。
+\end{itemize}
+
+\subsection{三级标题排版示例}
+
+本小节展示 \verb|\subsection| 的默认排版外观（黑体四号不加粗，段前段后各 0.5 行，行距固定 20 pt）。
+
+\subsubsection{四级标题排版示例}
+
+本段上方展示 \verb|\subsubsection| 的默认排版外观（黑体小四号不加粗，段前段后 0 行）。学位论文正文中一般建议标题层级不超过四级，以保持层次清晰。
+
+\bisection{数学公式、定理环境与变量注释表}{Mathematical Equations, Theorems, and Nomenclature}
+
+\subsection{数学公式与自定义符号宏}
+
+模板在 \texttt{Style/artracom.sty} 与 \texttt{Style/artratex.sty} 中封装了符合国际数学排版惯例的常用语义宏，包括向量 \verb|\Vector|（粗斜体，如 $\Vector{v}$）、单位向量 \verb|\unitVector|（粗正体，如 $\unitVector{e}$）、矩阵 \verb|\Matrix|（粗正体，如 $\Matrix{M}$）、张量 \verb|\Tensor|（无衬线粗体，如 $\Tensor{T}$）、物理单位 \verb|\Unit|（正体带窄间距，如 $9.8\Unit{m/s^2}$）以及数学常量 \verb|\Const|（如 $\Const{e},\Const{i}$）。通过语义宏统一书写符号，可保证全文公式字体高度一致。
+
+例如，离散时间线性时不变系统的状态空间方程与分段控制律可分别排版为式~\eqref{eq:state_space}~和式~\eqref{eq:piecewise_ctrl}：
+\begin{equation}
+    \newvar{state-vec}{\mathbf{x}_k}{离散时间系统的状态向量}
+    = \newvar{sys-mat}{\mathbf{A}}{离散系统的状态转移矩阵}\mathbf{x}_{k-1}
+    + \newvar{ctrl-mat}{\mathbf{B}}{离散系统的控制输入矩阵}
+      \newvar{ctrl-input}{\mathbf{u}_k}{离散时间系统的控制输入向量},
+    \label{eq:state_space}
+\end{equation}
+\begin{equation}
+    \Vector{u}(t) =
+    \begin{cases}
+        -\Matrix{K}\Vector{x}(t), & \|\Vector{x}(t)\|_2 \le u_{\max},\\[4pt]
+        -\dfrac{u_{\max}}{\|\Matrix{K}\Vector{x}(t)\|_2}\Matrix{K}\Vector{x}(t), & \|\Vector{x}(t)\|_2 > u_{\max}.
+    \end{cases}
+    \label{eq:piecewise_ctrl}
+\end{equation}
+
+对于带正则项的参数估计问题，记参数化综合损失目标函数为 \newvar{loss-func}{\mathcal{L}(\boldsymbol{\theta})}{参数化综合损失目标函数}、正则化惩罚权重系数为 \newvar{reg-weight}{\lambda}{正则化惩罚权重系数}、梯度迭代学习率为 \newvar{learn-rate}{\eta}{梯度迭代优化的学习率}，则多行对齐公式（\texttt{align} 环境）可写为式~\eqref{eq:opt_obj}~与式~\eqref{eq:gd_update}：
+\begin{align}
+    \var{loss-func}
+    &= \frac{1}{N}\sum_{i=1}^{N}\left\|f_{\boldsymbol{\theta}}(\mathbf{z}_i)-\mathbf{y}_i\right\|_2^2
+     + \var{reg-weight}\|\boldsymbol{\theta}\|_2^2,
+    \label{eq:opt_obj} \\
+    \boldsymbol{\theta}^{(t+1)}
+    &= \boldsymbol{\theta}^{(t)} - \var{learn-rate}
+       \nabla_{\boldsymbol{\theta}}\var{loss-func}\big|_{\boldsymbol{\theta}=\boldsymbol{\theta}^{(t)}}.
+    \label{eq:gd_update}
+\end{align}
+
+\subsection{变量注释表自动收集机制}
+
+为避免手工维护前置「变量注释表」时出现页码错位或符号遗漏，模板内置了 \verb|\newvar{key}{symbol}{description}| 与 \verb|\var{key}| 两个自动收集宏：
+\begin{itemize}
+    \item 首次定义变量时使用 \texttt{\textbackslash newvar\{key\}\allowbreak\{symbol\}\allowbreak\{desc\}}（\texttt{symbol} 为不含 \verb|$...$| 的数学式），建议置于正文行内或单行 \texttt{equation} 环境（避免置于会执行测量遍的 \texttt{align} 环境），编译时将自动记录符号、释义与初现页码；
+    \item 再次编译后，前置 \texttt{Tex/Prematter.tex} 中的 \verb|\printvartable| 会按初现顺序自动排版生成完整「变量注释表」；
+    \item 正文后续引用已注册变量时直接调用 \verb|\var{key}|，例如：在式~\eqref{eq:state_space}~中，状态转移矩阵 \var{sys-mat} 与输入矩阵 \var{ctrl-mat} 共同决定了状态向量 \var{state-vec} 在控制输入 \var{ctrl-input} 作用下的演化规律；在式~\eqref{eq:opt_obj}~与式~\eqref{eq:gd_update}~中，合理调节正则化权重 \var{reg-weight} 与学习率 \var{learn-rate} 可加速目标函数 \var{loss-func} 的稳定收敛。
+\end{itemize}
+
+读者可翻阅本文档前置「变量注释表」核对上述 7 个已注册符号及其自动生成的初现页码。
+
+\subsection{定理、引理、定义与证明环境}
+
+模板已预定义中文标签的数学环境，包括 \texttt{definition}（定义）、\texttt{lemma}（引理）、\texttt{theorem}（定理）、\texttt{corollary}（推论）、\texttt{proposition}（命题）、\texttt{proof}（证明）与 \texttt{remark}（注），均按章自动编号。示例如下：
+
+\begin{definition}[离散系统渐近稳定性]
+    对于自治离散系统 $\mathbf{x}_{k+1}=\mathbf{A}\mathbf{x}_k$，若对任意初始状态 $\mathbf{x}_0\in\mathbb{R}^n$ 均有 $\lim_{k\to\infty}\|\mathbf{x}_k\|_2=0$，则称该系统在原点处是全局渐近稳定的。
+\end{definition}
+
+\begin{lemma}[Lyapunov 能量单调性]\label{lem:lyapunov}
+    设对称正定矩阵 $\mathbf{P}\succ 0$ 满足离散 Lyapunov 方程 $\mathbf{A}^{\mathsf{T}}\mathbf{P}\mathbf{A}-\mathbf{P}=-\mathbf{Q}$，其中 $\mathbf{Q}\succ 0$。定义二次型函数 $V(\mathbf{x}_k)=\mathbf{x}_k^{\mathsf{T}}\mathbf{P}\mathbf{x}_k$，则沿系统轨迹满足差分 $\Delta V(\mathbf{x}_k)=V(\mathbf{x}_{k+1})-V(\mathbf{x}_k)<0$（$\forall\,\mathbf{x}_k\neq\mathbf{0}$）。
+\end{lemma}
+
+\begin{theorem}[离散线性系统稳定判据]\label{thm:stability}
+    离散时间线性系统 $\mathbf{x}_{k+1}=\mathbf{A}\mathbf{x}_k$ 全局渐近稳定的充要条件是：对任意给定对称正定矩阵 $\mathbf{Q}\succ 0$，离散 Lyapunov 方程 $\mathbf{A}^{\mathsf{T}}\mathbf{P}\mathbf{A}-\mathbf{P}=-\mathbf{Q}$ 存在唯一对称正定解 $\mathbf{P}\succ 0$。
+\end{theorem}
+
+\begin{proof}
+    由引理~\ref{lem:lyapunov}~可知，当存在对称正定解 $\mathbf{P}\succ 0$ 时，$V(\mathbf{x}_k)$ 具有下界 $0$ 且沿任意非零轨迹严格单调递减。设 $\lambda_{\min}(\mathbf{Q})>0$ 与 $\lambda_{\max}(\mathbf{P})>0$ 分别为对应矩阵的最小与最大特征值，则
+    \[
+        V(\mathbf{x}_{k+1}) \le \left(1 - \frac{\lambda_{\min}(\mathbf{Q})}{\lambda_{\max}(\mathbf{P})}\right)V(\mathbf{x}_k),
+    \]
+    故 $V(\mathbf{x}_k)$ 呈指数衰减至 $0$，从而 $\lim_{k\to\infty}\|\mathbf{x}_k\|_2=0$，充分性得证。必要性可由谱半径 $\rho(\mathbf{A})<1$ 构造收敛级数 $\mathbf{P}=\sum_{m=0}^{\infty}(\mathbf{A}^{\mathsf{T}})^m\mathbf{Q}\mathbf{A}^m$ 直接验证。
+\end{proof}
+
+\begin{remark}
+    上述定理与引理均支持通过 \verb|\label| 与 \verb|\ref| 交叉引用，且编号随章节号自动递增。
+\end{remark}
+
+\bisection{表格排版示例}{Table Typesetting Examples}
+
+学位论文表格应采用简洁的三线表（\texttt{booktabs} 提供 \verb|\toprule|、\verb|\midrule|、\verb|\cmidrule| 与 \verb|\bottomrule|），题注置上并用 \verb|\bicaption| 编写双语标题；模板已自动将 \texttt{table} 与 \texttt{longtable} 环境内文字设为五号宋体，且表头保持常规字重（不加粗），仅在需要突出最优数值结果时对对应数据单元格加粗。
+
+\subsection{标准三线表与复杂表头}
+
+借助 \texttt{multirow} 与 \texttt{makecell} 宏包可方便地排版跨行、跨列与多行折行表头。表~\ref{tab:demo_three_line}~给出了一个典型的多方法性能对比三线表示例。
+
+\begin{table}[!htbp]
+    \bicaption{不同基准算法在典型测试集上的定量性能对比}{Quantitative performance comparison of representative baseline algorithms on benchmark datasets}
+    \label{tab:demo_three_line}
+    \centering
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{llccccc}
+        \toprule
+        \multirow{2}{*}{测试场景} & \multirow{2}{*}{对比方法} & \multicolumn{3}{c}{核心精度指标（\%）} & \multirow{2}{*}{\makecell{推理耗时\\(ms)}} & \multirow{2}{*}{\makecell{显存占用\\(GB)}} \\
+        \cmidrule(lr){3-5}
+        & & Precision $\uparrow$ & Recall $\uparrow$ & F1-Score $\uparrow$ & & \\
+        \midrule
+        \multirow{3}{*}{基准场景 A} & Baseline-1 & 86.4 & 84.1 & 85.2 & 18.5 & 2.4 \\
+        & Baseline-2 & 90.2 & 88.7 & 89.4 & 24.1 & 3.1 \\
+        & Proposed Method & \textbf{94.6} & \textbf{93.2} & \textbf{93.9} & \textbf{15.2} & \textbf{2.1} \\
+        \midrule
+        \multirow{3}{*}{复杂场景 B} & Baseline-1 & 79.8 & 77.5 & 78.6 & 21.3 & 2.6 \\
+        & Baseline-2 & 84.5 & 83.0 & 83.7 & 27.6 & 3.4 \\
+        & Proposed Method & \textbf{91.1} & \textbf{89.8} & \textbf{90.4} & \textbf{17.8} & \textbf{2.3} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{跨页长表格（longtable）}
+
+当实验参数列表或消融实验结果超过单页高度时，应使用 \texttt{longtable} 环境实现自动跨页续表，并在 \verb|\endhead| 中声明「续表」提示与重复表头。表~\ref{tab:demo_longtable}~演示了带双语题注的跨页长表格写法，且会被 \texttt{make\_tables.py} 正常收录至前置「表清单」。
+
+\begingroup
+\setlength{\LTleft}{\fill}
+\setlength{\LTright}{\fill}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{cclcc}
+    \bicaption{典型参数敏感性消融实验跨页记录表示例}{Multi-page longtable example for parameter sensitivity ablation experiments}\label{tab:demo_longtable} \\
+    \toprule
+    实验编号 & 正则权重 $\lambda$ & 优化器配置 & 收敛步数 & 验证误差（$\times 10^{-3}$） \\
+    \midrule
+\endfirsthead
+    \multicolumn{5}{r}{续表} \\
+    \toprule
+    实验编号 & 正则权重 $\lambda$ & 优化器配置 & 收敛步数 & 验证误差（$\times 10^{-3}$） \\
+    \midrule
+\endhead
+    \bottomrule
+\endfoot
+    Exp-01 & $1\times 10^{-5}$ & SGD (Momentum 0.9) & 1420 & 6.84 \\
+    Exp-02 & $5\times 10^{-5}$ & SGD (Momentum 0.9) & 1310 & 6.12 \\
+    Exp-03 & $1\times 10^{-4}$ & SGD (Momentum 0.9) & 1190 & 5.47 \\
+    Exp-04 & $5\times 10^{-4}$ & SGD (Momentum 0.9) & 1120 & 5.09 \\
+    Exp-05 & $1\times 10^{-3}$ & SGD (Momentum 0.9) & 1080 & 4.91 \\
+    Exp-06 & $1\times 10^{-5}$ & AdamW ($\beta_1=0.9,\beta_2=0.999$) & 890 & 4.65 \\
+    Exp-07 & $5\times 10^{-5}$ & AdamW ($\beta_1=0.9,\beta_2=0.999$) & 810 & 4.18 \\
+    Exp-08 & $1\times 10^{-4}$ & AdamW ($\beta_1=0.9,\beta_2=0.999$) & 740 & 3.72 \\
+    Exp-09 & $5\times 10^{-4}$ & AdamW ($\beta_1=0.9,\beta_2=0.999$) & 690 & \textbf{3.29} \\
+    Exp-10 & $1\times 10^{-3}$ & AdamW ($\beta_1=0.9,\beta_2=0.999$) & 715 & 3.54 \\
+    Exp-11 & $5\times 10^{-3}$ & AdamW ($\beta_1=0.9,\beta_2=0.999$) & 760 & 4.11 \\
+    Exp-12 & $1\times 10^{-2}$ & AdamW ($\beta_1=0.9,\beta_2=0.999$) & 820 & 4.86 \\
+\end{longtable}
+\endgroup
+
+\bisection{插图排版示例}{Figure Typesetting Examples}
+
+插图应优先采用矢量 PDF 格式以保证任意缩放均清晰锐利，实验显微图像或热力图等位图则建议采用 300 DPI 以上 PNG 格式。模板已将 \texttt{Img/} 设为默认图像搜索路径，因此调用 \verb|\includegraphics| 时可省略路径与文件后缀。
+
+\subsection{单图插入与长题注手动平衡断行}
+
+图~\ref{fig:demo_workflow}~展示了矢量 PDF 流程图的单图排版效果。当双语题注较长、自动换行后末行仅余少量词导致视觉失衡时，可在合适位置插入模板定义的 \verb|\capbreak| 命令进行手动平衡断行；该命令在正文题注中生效，但在自动生成的「图清单」与 PDF 书签中会被安全清除为自然流式换行。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{demo_workflow}
+    \bicaption{山东科技大学 \LaTeX{} 学位论文模板的自动化编译与双语图表清单生成流程示意图}{Automated compilation pipeline and bilingual list generation workflow\capbreak of the SDUST LaTeX thesis template}
+    \label{fig:demo_workflow}
+\end{figure}
+
+\subsection{图片留白裁剪（trim 与 clip）}
+
+外部绘图软件导出的 PDF 常带多余白边，可在 \verb|\includegraphics| 中通过 \texttt{trim} 与 \texttt{clip} 选项（按左、下、右、上顺序）实现无损裁剪，无需重新作图。图~\ref{fig:demo_curve}~展示了对宽边距曲线图 \texttt{demo\_curve.pdf} 执行四周裁剪后的紧凑排版效果。
+
+\begin{figure}[!htbp]
+    \centering
+    % trim 参数顺序依次为：左 下 右 上
+    \includegraphics[trim=0.9cm 0.6cm 0.6cm 0.5cm, clip, width=0.62\textwidth]{demo_curve}
+    \bicaption{利用 \texttt{trim} 与 \texttt{clip} 裁剪外部白边后的收敛曲线对比图}{Convergence comparison curves after removing outer whitespace via \texttt{trim} and \texttt{clip}}
+    \label{fig:demo_curve}
+\end{figure}
+
+\subsection{多子图排布（2×2 布局）}
+
+按照学位论文规范，多子图排版时各子图下方仅保留编号（如 \texttt{(a)}、\texttt{(b)}），具体含义统一在主图 \verb|\bicaption| 中说明。图~\ref{fig:demo_sub_all}~演示了基于 \texttt{subfigure} 环境的 $2\times 2$ 网格布局，正文可分别引用子图~\ref{fig:demo_sub_a}~至子图~\ref{fig:demo_sub_d}。
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.46\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{demo_sub_a}
+        \caption{}
+        \label{fig:demo_sub_a}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}[b]{0.46\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{demo_sub_b}
+        \caption{}
+        \label{fig:demo_sub_b}
+    \end{subfigure}
+    \\[6pt]
+    \begin{subfigure}[b]{0.46\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{demo_sub_c}
+        \caption{}
+        \label{fig:demo_sub_c}
+    \end{subfigure}%
+    \hfill
+    \begin{subfigure}[b]{0.46\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{demo_sub_d}
+        \caption{}
+        \label{fig:demo_sub_d}
+    \end{subfigure}
+    \bicaption{多维度定量分析 $2\times 2$ 子图排布示例：（a）正则化权重 $\lambda$ 敏感性曲线，（b）预测残差直方图与正态密度拟合，（c）分组误差棒指标对比，（d）预测值与实测值回归散点图}{Example of a $2\times 2$ multi-subfigure layout for quantitative analysis: (a) regularization weight $\lambda$ sensitivity curve, (b) prediction residual histogram with normal fit, (c) grouped metric bars with error bars, and (d) predicted vs. measured regression scatter plot}
+    \label{fig:demo_sub_all}
+\end{figure}
+
+\subsection{高分辨率位图（PNG）插图}
+
+除矢量 PDF 外，模板同样支持插入高分辨率 PNG/JPG 位图。图~\ref{fig:demo_bitmap}~展示了 300 DPI 参数响应面等值线热力图的排版效果。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{demo_bitmap}
+    \bicaption{300 DPI 高分辨率 PNG 参数响应面热力图与等值线示例}{Example of a 300 DPI raster PNG parametric response surface heatmap with contours}
+    \label{fig:demo_bitmap}
+\end{figure}
+
+\subsection{原生矢量绘图（TikZ 与 PGFPlots）}
+
+本模板在主文档中已加载 \texttt{tikz} 与 \texttt{pgfplots}，支持直接在 \texttt{.tex} 源码中绘制与正文字体完全一致的学术框图与函数曲线。图~\ref{fig:demo_tikz}~为原生 TikZ 绘制的闭环反馈控制框图，图~\ref{fig:demo_pgfplots}~为原生 PGFPlots 绘制的二阶系统阶跃响应曲线对比。
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}[
+        >=Latex,
+        block/.style={draw=blue!65!black, fill=blue!6, rounded corners=2pt,
+                      minimum height=0.95cm, minimum width=2.2cm, align=center, font=\small},
+        sum/.style={draw=black, circle, inner sep=0pt, minimum size=0.52cm, font=\small},
+        line/.style={->, thick, draw=black!85}
+    ]
+        \node[sum] (sum) {};
+        \node[block, right=1.1cm of sum] (ctrl) {自适应控制器\\$C(s)$};
+        \node[block, right=1.3cm of ctrl] (plant) {被控对象\\$G(s)$};
+        \node[block, below=0.95cm of $(ctrl)!0.5!(plant)$, fill=teal!6, draw=teal!65!black] (sensor) {观测与状态估计\\$H(s)$};
+
+        \draw[line] ($(sum.west)-(1.3cm,0)$) -- node[above, font=\small] {$r(t)$} (sum.west);
+        \draw[line] (sum.east) -- node[above, font=\small] {$e(t)$} (ctrl.west);
+        \draw[line] (ctrl.east) -- node[above, font=\small] {$u(t)$} (plant.west);
+        \draw[line] (plant.east) -- ++(1.4cm,0) node[above left, font=\small] {$y(t)$};
+        \coordinate (tap) at ($(plant.east)+(0.65cm,0)$);
+        \fill (tap) circle (1.5pt);
+        \draw[line] (tap) |- (sensor.east);
+        \draw[line] (sensor.west) -| node[pos=0.92, left, font=\scriptsize] {$-$} (sum.south);
+        \node[above left=1pt and 1pt of sum.west, font=\scriptsize] {$+$};
+    \end{tikzpicture}
+    \bicaption{基于原生 TikZ 绘制的闭环自适应控制系统结构框图}{Closed-loop adaptive control system block diagram drawn natively with TikZ}
+    \label{fig:demo_tikz}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.68\textwidth,
+            height=0.38\textwidth,
+            xlabel={Time $t$ (s)},
+            ylabel={Normalized Response $y(t)$},
+            xmin=0, xmax=8,
+            ymin=0, ymax=1.35,
+            grid=both,
+            grid style={dashed, gray!35},
+            legend pos=south east,
+            legend style={font=\scriptsize, fill=white, fill opacity=0.88},
+            tick label style={font=\small},
+            label style={font=\small},
+        ]
+            \addplot[thick, blue!75!black, domain=0:8, samples=120]
+                {1 - exp(-0.75*x)*(cos(deg(2.1*x)) + 0.35*sin(deg(2.1*x)))};
+            \addlegendentry{Underdamped ($\zeta=0.34$)}
+
+            \addplot[thick, red!75!black, dashed, domain=0:8, samples=120]
+                {1 - exp(-1.35*x)*(1 + 1.35*x)};
+            \addlegendentry{Critically Damped ($\zeta=1.00$)}
+
+            \addplot[thin, gray!70!black, dotted, domain=0:8, samples=2] {1};
+            \addlegendentry{Steady-State Target}
+        \end{axis}
+    \end{tikzpicture}
+    \bicaption{基于原生 PGFPlots 绘制的典型二阶系统单位阶跃响应曲线}{Unit step responses of canonical second-order systems plotted natively with PGFPlots}
+    \label{fig:demo_pgfplots}
+\end{figure}
+
+\bisection{算法伪代码与代码清单}{Algorithms and Source Code Listings}
+
+\subsection{算法伪代码（algorithmicx）}
+
+模板已针对 \texttt{algorithm} 环境配置了「章-序」编号格式（如算法~\ref{alg:demo_gd}~自动编号为「算法 2-1」），且算法题注与正文统一采用五号字。
+
+\begin{algorithm}[!htbp]
+    \caption{带自适应学习率衰减的正则化梯度下降算法}\label{alg:demo_gd}
+    \begin{algorithmic}[1]
+        \renewcommand{\algorithmicrequire}{\textbf{输入：}}
+        \renewcommand{\algorithmicensure}{\textbf{输出：}}
+        \Require 训练样本集 $\mathcal{D}=\{(\mathbf{z}_i,\mathbf{y}_i)\}_{i=1}^{N}$，初始参数 $\boldsymbol{\theta}^{(0)}$，初始学习率 $\eta_0$，正则权重 $\lambda$，最大迭代轮数 $T$
+        \Ensure 优化后的模型参数 $\boldsymbol{\theta}^{*}$
+        \State 初始化 $\boldsymbol{\theta}\gets\boldsymbol{\theta}^{(0)}$，$\eta\gets\eta_0$
+        \For{$t = 1, 2, \dots, T$}
+            \State 计算综合目标函数梯度 $\mathbf{g}_t \gets \nabla_{\boldsymbol{\theta}}\mathcal{L}(\boldsymbol{\theta}) + 2\lambda\boldsymbol{\theta}$ \Comment{含 $L_2$ 正则项梯度}
+            \State 更新参数 $\boldsymbol{\theta} \gets \boldsymbol{\theta} - \eta \mathbf{g}_t$
+            \If{$\|\mathbf{g}_t\|_2 < \varepsilon_{\mathrm{tol}}$} \Comment{满足收敛阈值则提前终止}
+                \State \textbf{break}
+            \EndIf
+            \State 按余弦退火策略更新学习率 $\eta \gets \frac{1}{2}\eta_0\left(1 + \cos\frac{\pi t}{T}\right)$
+        \EndFor
+        \State \Return $\boldsymbol{\theta}^{*} \gets \boldsymbol{\theta}$
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{源代码清单（listings）}
+
+若需在正文或附录中展示关键算法实现片段，可使用 \texttt{lstlisting} 环境，代码清单~\ref{lst:demo_python}~给出了带语法高亮与行号的 Python 代码排版示例。
+
+\begin{lstlisting}[language=Python, caption={离散线性系统前向仿真与性能指标计算示例}, label={lst:demo_python}]
+import numpy as np
+
+def simulate_lti(A: np.ndarray, B: np.ndarray, x0: np.ndarray, U: np.ndarray) -> np.ndarray:
+    """Simulate x_{k+1} = A x_k + B u_k for a control sequence U."""
+    steps = U.shape[0]
+    traj = np.zeros((steps + 1, x0.shape[0]), dtype=float)
+    traj[0] = x0
+    for k in range(steps):
+        traj[k + 1] = A @ traj[k] + B @ U[k]
+    return traj
+\end{lstlisting}
+
+\bisection{参考文献引用与样式切换}{Bibliography Citations and Style Switching}
+
+本模板默认采用符合国家标准《信息与文献 参考文献著录规则》（GB/T 7714—2015）\citep{gb7714_2015} 的顺序编码上标制（\texttt{super} 模式），并由 \texttt{Biblio/ref.bib} 统一管理全部文献条目。下面通过实际引用演示各类文献与引用命令的排版效果：
+
+\begin{itemize}
+    \item \textbf{标准上标引用}：使用 \verb|\cite{...}| 或 \verb|\citep{...}|。例如，\TeX{} 与 \LaTeX{} 排版系统的奠基性著作由 Knuth 与 Lamport 完成\cite{knuth1984texbook,lamport1994latex}，中文学习者可结合刘海洋编著的教程系统掌握进阶技巧\citep{liu2013latex}。
+    \item \textbf{连续引用自动压缩与连字符统一}：当同一处引用三篇及以上连续文献时，模板自动压缩为区间并统一使用 ASCII 连字符（\texttt{-}）而非短破折号（\texttt{--}）。例如，信息论与深度学习领域的经典英文期刊论文奠定了现代智能信息处理的理论基石\citep{shannon1948mathematical,hochreiter1997lstm,lecun2015deep}；深度残差网络与注意力机制等重要国际会议论文进一步推动了表示学习的发展\citep{he2016resnet,vaswani2017attention}。
+    \item \textbf{作者-上标与嵌入式非上标引用}：在句首提及著者时可使用 \verb|\citet{...}|，如 \citet{zhang2020ai} 综述了人工智能关键技术的发展趋势，\citet{sun2012deeplearning} 对深度学习特征表示方法进行了早期系统总结（超过三名作者自动按规范缩略为「等」）。若在句中希望将上标改为与正文平齐的嵌入式方括号序号，可使用 \verb|\citepns{...}| 或 \verb|\citetns{...}|，例如：文献\citepns{turing1938systems}与文献\citepns{shannon1937symbolic}分别展示了博士学位论文与硕士学位论文的标准著录格式，而\citetns{sdust2024patent}则演示了专利文献的著录方式。
+    \item \textbf{网络资源与链接隐藏样式切换}：本模板默认启用定制样式 \texttt{Biblio/\allowbreak{}gbt7714-\allowbreak{}numerical-\allowbreak{}nolink}，自动隐藏期刊（\texttt{@article}）与会议（\texttt{@inproceedings}）条目的 \texttt{/OL} 标识、URL 与 DOI，以符合高校纸质学位论文的简洁著录要求；同时对纯电子网络资源（\texttt{@online}）完整保留 \texttt{[EB/OL]} 标识、访问日期与链接，例如 GB/T 7714 宏包项目文档\citep{ctex2024gbt7714}。若希望全部条目均显示 URL 与 DOI，只需在 \texttt{Thesis.tex} 中注释掉如下配置行即可一键切回原版样式：
+\end{itemize}
+
+\begin{lstlisting}[language=TeX,numbers=none]
+\renewcommand{\artxbibtexnum}{Biblio/gbt7714-numerical-nolink}
+\end{lstlisting}
+
+\bisection{本章小结}{Summary}
+
+本章依次演示了双语章节标题、数学公式与语义符号宏、自动变量注释表、定理证明环境、三线表与跨页长表格、多类型插图与原生矢量绘图、算法伪代码、代码清单以及 GB/T 7714-2015 参考文献引用等核心排版范例。读者在撰写实际论文时，可直接拷贝对应代码块并替换为自身研究内容。

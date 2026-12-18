@@ -1,0 +1,74 @@
+%---------------------------------------------------------------------------%
+%->> 自定义封面页（第一封面）
+%---------------------------------------------------------------------------%
+\makeatletter % 允许 @ 作为普通字符使用
+\newcommand{\makecustomcover}{%
+    \cleardoublepage
+    \thispagestyle{empty}
+
+    % 基金项目支持置于封面文本区域右上角，不影响下方封面主体的垂直布局。
+    \sdustifstrbk{\sdust@value@ch@coverfunding}{}{%
+        \noindent\hfill
+        \raisebox{0pt}[0pt][0pt]{%
+            \begin{minipage}[t]{0.7\textwidth}
+                \raggedleft\songti\zihao{5}\mdseries\linespread{1.0}\selectfont
+                \sdust@value@ch@coverfunding\par
+            \end{minipage}%
+        }\par
+    }
+
+    \begin{figure*}[!ht]
+        \raggedright
+        \includegraphics[width=3cm,height=3cm]{Img/sdust-logo}
+    \end{figure*}
+
+    \vspace{1em}
+
+    \begin{center}
+        % 楷体小2号居中：博士自动显示“博士学位论文”，硕士自动显示“\degreetype 硕士学位论文”（如工学硕士学位论文/工程硕士学位论文）
+        {\kaiti\zihao{-2}\selectfont {%
+            \sdustifstreq{\sdust@value@en@degree}{Master}{%
+                \sdust@value@ch@degreetype\sdust@value@ch@degree 学位论文%
+            }{%
+                \sdust@value@ch@degree 学位论文%
+            }%
+        }}
+
+        \vspace{1em}
+
+        {\bfseries\sffamily\zihao{2}\selectfont
+            \sdust@value@ch@title
+        } % 黑体2号加粗，居中
+
+        \vspace{1em}
+
+        {\rmfamily\zihao{-2}\selectfont
+            \sdust@value@en@title
+        } % Times New Roman 小2号，居中
+
+        \vspace{15em}
+
+        {\bfseries\zihao{3}\selectfont
+            \begin{center} \renewcommand{\arraystretch}{1.5}
+                \begin{tabular}{>{\zihao{3}\selectfont}l}
+                    作\qquad 者\qquad \sdust@value@ch@author \\
+                    导\qquad 师\qquad \sdust@value@ch@advisor\qquad \sdust@value@ch@advisortitle \\
+                \end{tabular} \renewcommand{\arraystretch}{1}
+            \end{center}
+        }
+    \end{center}
+
+    \vspace{5em}
+
+    \begin{center}
+        {\kaiti\zihao{-2}\selectfont \sdust@value@ch@school}
+    \end{center}
+
+    \begin{center}
+        {\kaiti\zihao{-2}\selectfont \sdust@value@ch@coverdate}
+    \end{center}
+
+    \clearpage
+}
+\makeatother % 恢复 @ 作为特殊字符
+%---------------------------------------------------------------------------%

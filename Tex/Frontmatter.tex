@@ -1,0 +1,53 @@
+%---------------------------------------------------------------------------%
+%->> Frontmatter (封面、声明与中英文摘要)
+%---------------------------------------------------------------------------%
+%-
+%-> 生成封面
+%-
+\input{Tex/Cover}% 加载自定义封面定义
+\makecustomcover% 生成自定义封面（封面 1）
+\maketitle% 生成标准中文封面（封面 2）
+% \MAKETITLE% 生成英文封面（按需取消注释）
+%-
+%-> 作者声明
+%-
+\makedeclaration% 生成声明页
+
+\chaptercentered
+\intobmk\chapter*{摘\qquad 要}
+
+学位论文是研究生科研工作成果的集中体现，其排版格式直接关系到论文的规范性与可读性。传统字处理软件在撰写篇幅较长、数学公式密集、图表交叉引用频繁以及参考文献条目众多的理工科硕士、博士学位论文时，常面临样式漂移、编号错乱、目录与图表清单维护繁琐以及跨平台字体不一致等问题。针对上述痛点，本文介绍一套面向山东科技大学硕士与博士研究生的 \LaTeX{} 学位论文开源排版模板及其完整使用指南，帮助作者将主要精力聚焦于科研内容本身，同时稳定输出符合学校排版规范的高质量电子版与印刷版论文。
+
+本模板依据《山东科技大学研究生学位论文编写规范》进行深度定制，并已在真实博士学位论文的全流程撰写、送审、答辩与印刷装订环节完成验证。在视觉与版式控制方面，模板通过本地集成的开源中英文字体库统一配置宋体、黑体、楷体、仿宋、隶书、华文新魏与 Times New Roman，避免因操作系统差异导致的字体回退与行距偏移；正文严格遵循小四号宋体与固定值 20 磅行距，并按前置部分、图表清单、正文主体与后置部分自动切换页边距、页眉与页码体系（罗马数字与阿拉伯数字自动衔接）。针对学位类型差异，模板提供了统一的参数联动机制：作者仅需在元数据配置文件中切换硕士或博士选项，即可自动同步更新封面学位题名、正文页眉及英文目录末尾条目。
+
+在工程自动化方面，模板围绕学位论文的典型高频需求构建了多项实用机制。其一，利用扩展的双语标题命令自动同步维护中文目录与英文目录（Contents），并在编译阶段通过 \texttt{latexmk} 调用 Python 脚本解析辅助文件，自动生成符合学校三列全框线规范的双语图清单与表清单。其二，内置变量注释表自动收集宏，支持在正文首次定义数学符号时自动记录符号、释义与初现页码，并于前置「变量注释表」中统一排版输出。其三，提供符合 GB/T 7714-2015 国家标准的定制参考文献样式，默认隐藏期刊与会议文献中的联机标识、URL 与 DOI，同时保留纯网络资源的链接著录，并支持一键切回标准样式。
+
+本使用指南共分三章，依次系统介绍模板的本地编译环境搭建与目录架构、各类核心排版元素（公式、定理、自动变量表、三线表与跨页长表、单图与多子图、原生矢量绘图、算法伪代码、代码清单及多类型参考文献引用）的标准写法，以及山东科技大学排版规范核对清单、分色双面打印拆分工具与常见问题排查方法。通过阅读并编译本文档，研究生可快速掌握该模板的规范用法，高效完成高质量学位论文的排版工作。
+
+\printkeywords% 中文关键词（内容在 Tex/Frontinfo.tex 中设置）
+
+\intobmk\chapter*{Abstract}
+
+% 英文摘要（至关键词）：不拆词断行、行尾不出现连字符，同时保持两端对齐。
+%   \hyphenpenalty   =10000：禁止在单词内部断词
+%   \exhyphenpenalty =10000：禁止在已有连字符处断行
+%   \tolerance       =9999：允许更松的断行容差，避免个别行溢出右边距
+%   \emergencystretch=3em  ：断词被禁止后放宽词间距的伸缩范围，保证两端对齐不溢出
+\begingroup
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\tolerance=9999
+\emergencystretch=3em
+
+A graduate thesis is a comprehensive record of research outcomes whose typographic quality directly affects readability and formal compliance. When authoring long scientific theses with dense equations, complex figures and tables, cross-references, and extensive bibliographies, conventional word processors often suffer from style drift, numbering inconsistencies, and cross-platform font discrepancies. To address these issues, this document presents an open-source \LaTeX{} thesis template and user guide tailored for Master and Doctoral candidates at Shandong University of Science and Technology (SDUST).
+
+The template strictly follows SDUST graduate thesis guidelines and has been validated across writing, peer review, defense, and binding. For cross-platform fidelity across Windows, macOS, and Linux, the repository bundles SimSun, STHeiti, KaiTi, FangSong, LiSu, Times New Roman, and Courier New via a Git submodule alongside STXinwei in \texttt{Fonts/extra/}, eliminating system-font drift without manual setup. The document class enforces 12pt Songti text with a fixed 20pt baseline skip and manages distinct margins, running headers, and Roman-to-Arabic page numbering across frontmatter, lists, main chapters, and backmatter. Switching between Master and Doctoral modes requires editing only the degree metadata in one file, automatically synchronizing covers, headers, and the English table of contents.
+
+Several built-in utilities further streamline authoring. Bilingual heading commands maintain both Chinese and English tables of contents simultaneously, while a \texttt{latexmk}-driven Python script generates three-column bordered bilingual lists of figures and tables from auxiliary files. Built-in nomenclature macros record mathematical symbols, descriptions, and first-appearance page numbers directly from the text. In addition, a customized GB/T 7714-2015 bibliography style hides redundant online markers, URLs, and DOIs for journal and conference entries while preserving links for online resources, with a one-line toggle back to the standard style.
+
+Organized into three chapters, this guide covers local environment setup and project structure, typesetting examples of equations, theorems, nomenclature, tables, vector and raster figures, TikZ/PGFPlots graphics, algorithms, code listings, and citations, as well as a formatting compliance checklist, a duplex color-versus-monochrome PDF splitting tool, and troubleshooting advice.
+
+\KEYWORDS{Shandong University of Science and Technology, thesis template, LaTeX typesetting, bilingual list of figures and tables, nomenclature}% 英文关键词
+\par
+\endgroup
+%---------------------------------------------------------------------------%

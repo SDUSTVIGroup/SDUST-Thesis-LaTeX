@@ -1,0 +1,39 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.bcf
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex.gz(busy)
+*.toc
+*.toe
+*.vrb
+*.xdv
+
+# Auto-generated figure/table list fragments
+custom_lof.tex
+custom_lot.tex
+
+# Tools & print split output
+output/
+__pycache__/
+*.pyc
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*~

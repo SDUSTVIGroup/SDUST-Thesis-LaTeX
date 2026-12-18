@@ -1,0 +1,71 @@
+%---------------------------------------------------------------------------%
+%->> Titlepage information (论文封面与学位论文数据集基本信息)
+%---------------------------------------------------------------------------%
+%- 使用说明：
+%-   1. 修改本文件中的中英文信息即可同步更新封面 1、封面 2 与文末「学位论文数据集」。
+%-   2. 硕士 / 博士模式切换（只需修改 \DEGREE 与 \degreetype，封面、页眉、数据集与英文目录将自动联动）：
+%-      - 博士论文：\DEGREE{Doctor}，\degreetype{工学}（或理学、管理学等）
+%-      - 硕士论文：\DEGREE{Master}，\degreetype{工学}（学术硕士）或 \degreetype{工程}（专业硕士）
+%---------------------------------------------------------------------------%
+%-
+%-> 中文封面信息
+%-
+% \schoollogo[scale=0.095]{sdust-logo}% 校徽（封面 1 默认已自动加载 Img/sdust-logo.pdf）
+\title[山东科技大学学位论文LaTeX模板使用指南与排版规范示例]{山东科技大学学位论文LaTeX模板\\使用指南与排版规范示例}% 论文中文题目（可用 \\ 手动断行；方括号内为单行题名）
+\titleforbackmatter{山东科技大学学位论文LaTeX模板使用指南与排版规范示例}% 学位论文数据集中的中文题名（不含换行）
+\author{张三}% 论文作者
+\advisor{李四}% 指导教师姓名
+\advisortitle{教授}% 指导教师职称
+%\advisor{指导教师一\\指导教师二}% 多行指导教师示例
+\degree{博士}% 学位级别：编译时自动与文末 \DEGREE{Doctor|Master} 同步（可保留默认值或同步修改）
+\degreetype{工学}% 学位类别：理学、工学、工程、管理学等（硕士模式下封面 1 自动显示为“工学硕士学位论文”或“工程硕士学位论文”）
+\major{控制科学与工程}% 学科专业名称
+\institute{电气与自动化工程学院}% 学院名称
+%\institute{电气与自动化工程学院\\智能控制研究所}% 多行院系名称示例
+\date{2026~年~6~月}% 毕业日期：夏季为 6 月、冬季为 12 月
+\coverdate{二〇二六年六月}% 封面 1 底部日期（大写中文数字，如“二〇二六年六月”）
+\schoolid{10424}% 学校代码（山东科技大学为 10424）
+\school{山东科技大学}% 学位授予单位 / 学校名称
+\classid{TP391}% 中图分类号
+\udc{004.9}% UDC 分类号
+\confidential{公开}% 密级：公开 / 内部 / 秘密 / 机密
+\entrancedate{2024~年~9~月}% 入学日期
+\majordir{智能感知与自动化系统}% 研究方向
+\replydate{2026年5月20日}% 答辩日期（封面下划线已自动居中，无需手动添加波浪号空格）
+\replychair{王五}% 答辩委员会主席
+\replycommittee{赵六~钱七~孙八~周九~吴十}% 答辩委员会成员（封面 2 显示）
+\replycommitteeforbackmatter{赵六~钱七~孙八\\周九~吴十}% 学位论文数据集中的答辩委员会成员（可用 \\ 手动换行）
+%-
+%-> 学位论文数据集信息（由 Tex/Backmatter.tex 自动读取）
+%-
+\setkeywords{山东科技大学，学位论文模板，LaTeX排版，双语图表清单，变量注释表}% 中文关键词（同时用于中文摘要与数据集）
+\funding{国家自然科学基金}% 论文资助；无资助可留空
+\coverfunding{}% 封面 1 右上角基金项目标注；无资助请留空
+% \coverfunding{国家自然科学基金资助项目（No. 00000000）}% 单行资助示例
+% \coverfunding{国家自然科学基金资助项目（No. 00000000）\\
+% 山东省自然科学基金项目（No. ZR2024XXXXXX）}% 多行资助示例（每项以 \\ 分行）
+\studentid{202400000001}% 学号
+\studyperiod{4}% 学制（年，硕士一般为 3，博士一般为 4）
+\degreeyear{2026}% 学位授予年
+\submitdate{2026~年~6~月}% 论文提交日期
+\totalpages{\pageref{LastPage}}% 论文总页数：默认自动读取末页逻辑页码（至少编译两次）；若需填写 PDF 物理总页数（含封面与前置页），定稿后可直接改为固定数字，如 \totalpages{42}
+\degreegrantingunit{山东科技大学}% 学位授予单位名称
+\degreegrantingcode{10424}% 学位授予单位代码
+\trainingunit{山东科技大学}% 培养单位名称
+\trainingunitcode{10424}% 培养单位代码
+\trainingaddress{山东省青岛市}% 培养单位地址
+\postcode{266590}% 邮编
+\thesislanguage{中文}% 论文语种
+%-
+%-> 英文封面与学位模式配置
+%-
+\TITLE[User Guide and Typesetting Examples for the SDUST LaTeX Thesis Template]{User Guide and Typesetting Examples for the\\SDUST LaTeX Thesis Template}% 论文英文题目（可用 \\ 手动断行）
+\TITLEforbackmatter{User Guide and Typesetting Examples for the SDUST LaTeX Thesis Template}% 学位论文数据集中的英文并列题名
+\AUTHOR{San Zhang}% 论文作者英文姓名
+\ADVISOR{Supervisor: Professor Si Li}% 指导教师英文称谓与姓名
+\DEGREE{Doctor}% 学位级别切换核心开关：Doctor（博士）或 Master（硕士）；封面 1、封面 2、页眉与英文目录末尾均据此自动联动
+\DEGREETYPE{Engineering}% 学位类别英文名称：Engineering, Natural Science, Management 等
+\MAJOR{Control Science and Engineering}% 学科专业英文名称
+\INSTITUTE{College of Electrical Engineering and Automation}% 学院英文名称
+\DATE{June, 2026}% 毕业日期英文写法（如 June, 2026 或 December, 2026）
+%---------------------------------------------------------------------------%

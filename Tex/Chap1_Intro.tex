@@ -1,0 +1,123 @@
+%---------------------------------------------------------------------------%
+%->> Chapter 1: Template Overview and Environment Setup
+%---------------------------------------------------------------------------%
+\chapter{模板简介与环境配置}\label{chap:intro}
+\echapter{Template Overview and Environment Setup}
+
+本章介绍山东科技大学学位论文 \LaTeX{} 模板的设计目标、核心特性与适用范围，详细说明本地编译环境的搭建流程与字体子模块获取方式，并系统梳理工程目录结构以及硕士、博士两种学位模式的一键切换方法。
+
+\bisection{模板特点与适用范围}{Features and Applicable Scope}
+
+本模板面向山东科技大学硕士（学术学位、专业学位）与博士研究生学位论文撰写需求，严格对照《山东科技大学研究生学位论文编写规范》进行样式定制，并经过真实博士学位论文撰写、盲审、答辩及印刷装订全流程检验。相较于传统字处理软件，本模板具有以下特点：
+
+\begin{itemize}
+    \item \textbf{规范内置、开箱即用}：全面覆盖封面 1、封面 2、独创性与版权授权声明、中英文摘要、中英文目录、三列全框线双语图清单与表清单、自动变量注释表、正文页眉页脚、参考文献、附录、作者简历、致谢及 33 项「学位论文数据集」，作者无需反复调整页面边距、字体字号或行距。
+    \item \textbf{硕博模式自动联动}：通过 \texttt{Tex/Frontinfo.tex} 中的统一元数据接口，切换硕士与博士模式时可自动同步封面学位名称、正文页眉以及英文目录末尾条目，避免手动修改文档类代码。
+    \item \textbf{跨平台字体一致}：通过 Git 子模块引入开源字体仓库（\texttt{Haixing-Hu/\allowbreak{}latex-\allowbreak{}chinese-\allowbreak{}fonts}）并内置华文新魏字体，在 Windows、macOS 与 Linux 下均加载一致的宋体、黑体、楷体、仿宋、隶书、华文新魏与 Times New Roman，杜绝跨设备版面偏移。
+    \item \textbf{高度自动化工具链}：结合 \texttt{latexmk} 与 Python 后处理脚本自动生成双语图清单与表清单；内置 \verb|\newvar|/\verb|\var| 宏自动收集变量注释表及初现页码；提供面向双面印刷的分色拆分脚本 \texttt{Tools/split\_color\_bw.py}，显著降低彩印成本。
+\end{itemize}
+
+\bisection{本地编译环境配置}{Local Compilation Environment Setup}
+
+\subsection{为何不建议使用 Overleaf}
+
+虽然在线 \LaTeX{} 平台（如 Overleaf）适合轻量级论文协作，但\textbf{本模板明确不建议使用 Overleaf 编译}，主要原因包括以下三点：（1）本模板在编译过程中需通过 \texttt{latexmkrc} 自动调用 Python 脚本 \texttt{make\_tables.py} 解析 \texttt{.lof}/\texttt{.lot} 文件以生成符合学校三列全框线规范的双语图表清单，而常规在线平台沙箱默认限制外部脚本执行或缺少稳定兼容的运行环境；（2）模板依赖完整的本地中英文字体子模块，在线上传与同步体积较大且易触发免费账户编译超时；（3）本地编译速度快、支持离线写作与 Git 版本控制，更适合篇幅较长的学位论文。
+
+\subsection{推荐本地软件栈}
+
+建议在 Windows、macOS 或 Linux 环境下配置以下本地工具链：
+
+\begin{enumerate}
+    \item \textbf{\TeX{} 发行版（TeX Live 2023 及以上完整版）}：Windows 与 Linux 用户推荐安装官方 TeX Live 完整版，macOS 用户推荐安装 MacTeX。完整版已内置 \texttt{xelatex}、\texttt{bibtex}、\texttt{latexmk} 及本模板所需的全部宏包（\texttt{ctex}、\texttt{xeCJK}、\texttt{unicode-math}、\texttt{pgfplots}、\texttt{booktabs} 等）。
+    \item \textbf{VS Code 与 LaTeX Workshop 插件}：推荐使用 Visual Studio Code 并安装 \texttt{LaTeX Workshop} 扩展。本工程根目录已预置 \texttt{.vscode/settings.json}，打开工程文件夹后即可一键调用 \texttt{latexmk} 完成全流程编译与 PDF 双向同步预览。
+    \item \textbf{Python 3 环境（推荐 3.9 及以上）}：\texttt{make\_tables.py} 仅使用 Python 标准库，安装 Python 3 并确保命令行可执行 \texttt{python3}（或 Windows 下的 \texttt{python}）即可运行；若需使用第~\ref{chap:format_faq}~章介绍的双面分色打印工具，则需额外安装 \texttt{pymupdf} 与 \texttt{pikepdf}。
+\end{enumerate}
+
+\subsection{获取模板与字体子模块}
+
+本模板以 Git 子模块方式引用开源字体仓库（\texttt{Haixing-Hu/\allowbreak{}latex-\allowbreak{}chinese-\allowbreak{}fonts}，存放于 \texttt{Fonts/\allowbreak{}latex-\allowbreak{}chinese-\allowbreak{}fonts/}）。克隆仓库时\textbf{必须附加递归参数}以自动拉取字库：
+\begin{lstlisting}[language=bash,numbers=none]
+git clone --recursive <仓库地址> SDUST-Thesis-LaTeX
+cd SDUST-Thesis-LaTeX
+\end{lstlisting}
+
+若此前已执行普通 \texttt{git clone} 且发现 \texttt{Fonts/latex-chinese-fonts/} 目录为空，可在项目根目录运行以下命令补拉子模块：
+\begin{lstlisting}[language=bash,numbers=none]
+git submodule update --init --recursive
+\end{lstlisting}
+
+需要说明的是，上游 \texttt{latex-\allowbreak{}chinese-\allowbreak{}fonts} 仓库未收录「华文新魏」（仅用于封面 2 顶部「山东科技大学」校名），本模板已在仓库内直接附带 \texttt{Fonts/\allowbreak{}extra/\allowbreak{}STXINWEI.TTF}，克隆后即可开箱即用，无需手动安装。同时类文件 \texttt{Style/\allowbreak{}sdustthesis.cls} 保留三级查找机制：优先加载上述内置文件，若文件被移除则依次回退至系统 \texttt{STXinwei} 字体或子模块隶书（\texttt{LiSu.ttf}）。
+
+完成克隆后，可在终端运行以下命令验证全流程编译与产物清理：
+\begin{lstlisting}[language=bash,numbers=none]
+latexmk -pdf Thesis.tex   # 全流程编译（自动运行 XeLaTeX、BibTeX 与 make_tables.py）
+latexmk -C                # 清理全部中间文件与输出 PDF
+\end{lstlisting}
+
+\bisection{工程目录结构说明}{Project Directory Structure}
+
+本模板采用「样式与内容分离」的模块化架构。常规写作过程中，作者仅需关注 \texttt{Tex/}、\texttt{Img/} 与 \texttt{Biblio/ref.bib}，一般无需修改 \texttt{Style/} 中的底层定义。工程核心目录与文件职责如表~\ref{tab:project_structure}~所示。
+
+\begin{table}[!htbp]
+    \bicaption{模板工程核心目录与文件职责说明}{Core directories and files of the thesis template}
+    \label{tab:project_structure}
+    \centering
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{4.6cm}l>{\raggedright\arraybackslash}p{7.8cm}}
+        \toprule
+        路径 / 文件 & 类别 & 主要职责与使用说明 \\
+        \midrule
+        \texttt{Thesis.tex} & 主控文档 & 论文总入口，配置文档类选项、参考文献样式、附录开关与整体组装顺序 \\
+        \texttt{latexmkrc} & 编译配置 & 配置 \texttt{xelatex} 引擎并在构建周期中自动调用 \texttt{make\_tables.py} \\
+        \texttt{make\_tables.py} & 辅助脚本 & 解析 \texttt{Thesis.lof}/\texttt{Thesis.lot}，生成三列全框线双语图表清单 \\
+        \texttt{Style/} & 样式目录 & 包含 \texttt{sdustthesis.cls}、\texttt{sdustthesis.cfg}、\texttt{artratex.sty} 与 \texttt{artracom.sty} \\
+        \texttt{Tex/Frontinfo.tex} & 元数据 & 统一配置中英文题名、作者、导师、硕博开关与学位论文数据集字段 \\
+        \texttt{Tex/Cover.tex} & 封面定义 & 定义封面 1 版式，随 \verb|\DEGREE| 自动切换博士或硕士学位名称 \\
+        \texttt{Tex/Frontmatter.tex} & 前置正文 & 组装封面、声明页以及中英文摘要与关键词 \\
+        \texttt{Tex/Prematter.tex} & 变量清单 & 定义「变量注释表」标题并调用 \verb|\printvartable| 输出变量条目 \\
+        \texttt{Tex/Mainmatter.tex} & 章节索引 & 控制第 1 章奇数页起始，并依次引入正文各章 \texttt{Tex/Chap*.tex} \\
+        \texttt{Tex/Appendix.tex} & 附录示例 & 存放补充推导、原始数据或字体渲染测试（可在主文档按需关闭） \\
+        \texttt{Tex/Backmatter.tex} & 后置正文 & 包含作者简历、致谢与自动填充的 33 项「学位论文数据集」表格 \\
+        \texttt{Img/} & 图片目录 & 存放校徽 \texttt{sdust-logo.pdf} 及论文插图（支持 PDF、PNG、JPG 等） \\
+        \texttt{Biblio/} & 文献目录 & 存放参考文献库 \texttt{ref.bib} 与 GB/T 7714-2015 定制样式 \texttt{.bst} 文件 \\
+        \texttt{Fonts/\allowbreak{}latex-chinese-fonts/} & 字体模块 & Git 子模块，提供跨平台统一的中英文字体文件 \\
+        \texttt{Fonts/\allowbreak{}extra/\allowbreak{}STXINWEI.TTF} & 补充字体 & 仓库内置华文新魏字体，供封面 2 顶部「山东科技大学」校名使用 \\
+        \texttt{Tools/\allowbreak{}split\_color\_bw.py} & 打印工具 & 按双面物理纸张粒度将 \texttt{Thesis.pdf} 拆分为彩印版与黑白版 \\
+        \texttt{.vscode/\allowbreak{}settings.json} & 编辑器 & 预置 VS Code LaTeX Workshop 编译配方与 PDF 预览选项 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\noindent\textbf{写作建议}：所有 \texttt{.tex} 与 \texttt{.bib} 文件均须采用 \textbf{UTF-8 编码}保存。新增章节时，可在 \texttt{Tex/} 目录下新建 \texttt{ChapN\_xxx.tex}，并在 \texttt{Tex/Mainmatter.tex} 中通过 \verb|\input| 语句引入对应章文件；撰写单章初稿时可临时注释其余章节以加快预览速度，定稿前再全部恢复。
+
+\bisection{硕士与博士模式切换}{Switching Between Master and Doctoral Modes}
+
+本模板同一套代码原生支持博士学位论文、学术型硕士学位论文与专业型硕士学位论文。作者仅需在 \texttt{Tex/Frontinfo.tex} 中修改 \verb|\DEGREE| 与 \verb|\degreetype| 两个字段，系统在编译前会自动同步中文学位级别（\verb|\degree|）、封面 1、封面 2、正文页眉、学位论文数据集及英文目录末尾条目，具体对照关系如表~\ref{tab:degree_switch}~所示。
+
+\begin{table}[!htbp]
+    \bicaption{硕士与博士模式配置参数及自动联动效果对照表}{Parameter configuration and automatic synchronization across Master and Doctoral modes}
+    \label{tab:degree_switch}
+    \centering
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
+        \toprule
+        联动项目 & 博士（默认） & 学术硕士（工学） & 专业硕士（工程） \\
+        \midrule
+        \verb|\DEGREE| & \texttt{Doctor} & \texttt{Master} & \texttt{Master} \\
+        \verb|\degreetype| & 工学（或理学等） & 工学（或理学等） & 工程（等专硕类别） \\
+        中文学位（自动） & 博士 & 硕士 & 硕士 \\
+        封面 1 学位题名 & 博士学位论文 & 工学硕士学位论文 & 工程硕士学位论文 \\
+        封面 2 学位题名 & 博士学位论文 & 硕士学位论文 & 硕士学位论文 \\
+        正文页眉左侧 & 山东科技大学博士学位论文 & 山东科技大学硕士学位论文 & 山东科技大学硕士学位论文 \\
+        英文目录末条 & Dissertation Data Collection & Thesis Data Collection & Thesis Data Collection \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+此外，若论文受科研基金项目资助且需在封面 1 右上角标注，可在元数据文件 \texttt{Tex/Frontinfo.tex} 中填写 \verb|\coverfunding{...}|（多项资助以 \verb|\\| 换行）；无资助时保持为空括号 \verb|\coverfunding{}| 即可，不会影响封面主体的垂直排版位置。
+
+\bisection{本章小结}{Summary}
+
+本章概述了山东科技大学学位论文 \LaTeX{} 模板的核心优势与适用对象，说明了采用本地 TeX Live + VS Code + Python 3 工具链的必要性及字体子模块获取方法，并给出了工程目录结构与硕博模式一键切换对照表。下一章将结合具体实例逐项演示论文写作中各类高频排版元素的标准写法。

@@ -1,0 +1,76 @@
+%---------------------------------------------------------------------------%
+%->> Appendix (附录示例)
+%---------------------------------------------------------------------------%
+\chapter*{附录}
+
+本部分为学位论文附录示例，用于放置不宜列入正文但对理解论文有重要参考价值的补充材料，例如冗长的数学推导、实验原始参数表、补充源码或硬件接线图等。若论文无需附录，可在 \texttt{Thesis.tex} 中注释掉 \verb|\appendix| 及附录引入语句，并同步注释 \texttt{Style/sdustthesis.cls} 中目录末尾的「附录 / Appendix」条目。
+
+\section*{一、补充数学公式与数学字体测试}
+
+\begingroup
+\renewcommand{\theequation}{A-\arabic{equation}}% 附录公式采用 (A-1) 形式编号
+\setcounter{equation}{0}
+
+以下展示带前导省略号的方程组编号（\verb|\adddotsbeforeeqnnum|）以及常用数学字体与自定义张量宏的渲染效果。以连续介质力学中的守恒方程组（式~\eqref{eq:app_conservation}）与积分形式控制方程（式~\eqref{eq:app_integral}）为例：
+\begin{equation} \label{eq:app_conservation}
+    \adddotsbeforeeqnnum%
+    \begin{cases}
+        \dfrac{\partial \rho}{\partial t} + \nabla\cdot(\rho\Vector{V}) = 0\\[6pt]
+        \dfrac{\partial (\rho\Vector{V})}{\partial t} + \nabla\cdot(\rho\Vector{V}\Vector{V}) = \nabla\cdot\Tensor{\sigma}\\[6pt]
+        \dfrac{\partial (\rho E)}{\partial t} + \nabla\cdot(\rho E\Vector{V}) = \nabla\cdot(k\nabla T) + \nabla\cdot(\Tensor{\sigma}\cdot\Vector{V})
+    \end{cases}
+\end{equation}
+\begin{equation} \label{eq:app_integral}
+    \adddotsbeforeeqnnum%
+    \frac{\partial}{\partial t}\int_{\Omega} u\,\mathrm{d}\Omega + \int_{S} \unitVector{n}\cdot(u\Vector{V})\,\mathrm{d}S = \dot{\phi}
+\end{equation}
+
+拉普拉斯变换与傅里叶变换中花体（\verb|\mathcal|）与手写体（\verb|\mathscr|）对照：
+\[
+    \begin{split}
+        \mathcal{L}\{f\}(s) &= \int_{0^{-}}^{\infty} f(t)e^{-st}\,\mathrm{d}t, \qquad
+        \mathscr{L}\{f\}(s) = \int_{0^{-}}^{\infty} f(t)e^{-st}\,\mathrm{d}t,\\
+        \mathcal{F}\bigl(f(x+x_0)\bigr) &= \mathcal{F}\bigl(f(x)\bigr)e^{2\pi\mathrm{i}\xi x_0}, \qquad
+        \mathscr{F}\bigl(f(x+x_0)\bigr) = \mathscr{F}\bigl(f(x)\bigr)e^{2\pi\mathrm{i}\xi x_0}.
+    \end{split}
+\]
+
+\noindent 常用数学字体族渲染对照（用于核验 \texttt{unicode-math} 与 XITS Math 字库配置是否正常）：
+
+\noindent mathnormal: $A, F, L, 2, 3, 5, \sigma$；\quad
+mathrm: $\mathrm{A, F, L, 2, 3, 5, \sigma}$；\quad
+mathbf: $\mathbf{A, F, L, 2, 3, 5, \sigma}$。
+
+\noindent mathit: $\mathit{A, F, L, 2, 3, 5, \sigma}$；\quad
+mathsf: $\mathsf{A, F, L, 2, 3, 5, \sigma}$；\quad
+mathtt: $\mathtt{A, F, L, 2, 3, 5, \sigma}$。
+
+\noindent mathfrak: $\mathfrak{A, F, L, 2, 3, 5, \sigma}$；\quad
+mathbb: $\mathbb{A, F, L, R, N, Z}$。
+
+\noindent mathcal: $\mathcal{A, F, L, O, X}$；\quad
+mathscr: $\mathscr{A, F, L, O, X}$。
+
+\noindent boldsymbol: $\boldsymbol{A, F, L, 2, 3, 5, \sigma}$；\quad
+\verb|\Vector|: $\Vector{\sigma, T, a, F, n}$；\quad
+\verb|\Matrix|: $\Matrix{\sigma, T, a, F, n}$；\quad
+\verb|\Tensor|: $\Tensor{\sigma, T, a, F, n}$。
+
+\endgroup
+
+\section*{二、中文字库生僻字与多字体切换测试}
+
+以下用于验证本地 \texttt{Fonts/latex-chinese-fonts} 字体子模块已正确加载，且生僻字与五种常用中文字体均无缺字或回退：
+
+\begin{itemize}
+    \item 生僻汉字渲染自检：菡萏、氤氲、璀错、逡巡、缥缃、岧峣、旖旎、葳蕤、缱绻、愀然、窅冥、姽婳、犇、麤、掱、暒、墐、壑、巘、巍、廱、彀、徽、挦、搒、昕、晖、晟、晞、曙。
+    \item 中文字体切换对照：
+        \textrm{宋体（正文默认）}、
+        {\bfseries 粗宋体}、
+        \textsf{黑体（各级标题）}、
+        {\kaiti 楷体（声明与致谢）}、
+        {\fangsong 仿宋}、
+        {\lishu 隶书（封面学位名）}、
+        {\hwyy 华文新魏（封面校名）}。
+\end{itemize}
+%---------------------------------------------------------------------------%

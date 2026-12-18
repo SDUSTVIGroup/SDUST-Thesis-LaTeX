@@ -1,0 +1,175 @@
+%---------------------------------------------------------------------------%
+%-                                                                         -%
+%-                      Sample Bibliography Database                       -%
+%-             Demonstrating GB/T 7714-2015 & nolink Behavior              -%
+%-                                                                         -%
+%---------------------------------------------------------------------------%
+% 说明：
+% 1. 本模板默认使用 Biblio/gbt7714-numerical-nolink.bst：
+%    - 对 article / inproceedings / conference 自动隐藏 /OL、URL 与 DOI；
+%    - 对 online 保留 [EB/OL]、引用日期及 URL。
+% 2. 如需显示所有文献的 /OL、URL 与 DOI，可在 Thesis.tex 中切换回
+%    Biblio/gbt7714-numerical。
+%---------------------------------------------------------------------------%
+
+%==================== 中文期刊论文 (article) ====================%
+
+@article{zhang2020ai,
+  author  = {张钹 and 朱军 and 苏航},
+  title   = {迈向第三代人工智能},
+  journal = {中国科学: 信息科学},
+  year    = {2020},
+  volume  = {50},
+  number  = {9},
+  pages   = {1281-1302},
+  doi     = {10.1360/SSI-2020-0204},
+  url     = {https://doi.org/10.1360/SSI-2020-0204}
+}
+
+@article{sun2012deeplearning,
+  author  = {孙志军 and 薛磊 and 许阳明 and 王正},
+  title   = {深度学习研究综述},
+  journal = {计算机应用研究},
+  year    = {2012},
+  volume  = {29},
+  number  = {8},
+  pages   = {2806-2810},
+  doi     = {10.3969/j.issn.1001-3695.2012.08.002},
+  url     = {https://doi.org/10.3969/j.issn.1001-3695.2012.08.002}
+}
+
+%==================== 英文期刊论文 (article) ====================%
+
+@article{shannon1948mathematical,
+  author  = {Shannon, Claude E.},
+  title   = {A Mathematical Theory of Communication},
+  journal = {Bell System Technical Journal},
+  year    = {1948},
+  volume  = {27},
+  number  = {3},
+  pages   = {379-423},
+  doi     = {10.1002/j.1538-7305.1948.tb01338.x},
+  url     = {https://doi.org/10.1002/j.1538-7305.1948.tb01338.x}
+}
+
+@article{hochreiter1997lstm,
+  author  = {Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
+  title   = {Long Short-Term Memory},
+  journal = {Neural Computation},
+  year    = {1997},
+  volume  = {9},
+  number  = {8},
+  pages   = {1735-1780},
+  doi     = {10.1162/neco.1997.9.8.1735},
+  url     = {https://doi.org/10.1162/neco.1997.9.8.1735}
+}
+
+@article{lecun2015deep,
+  author  = {LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey},
+  title   = {Deep Learning},
+  journal = {Nature},
+  year    = {2015},
+  volume  = {521},
+  number  = {7553},
+  pages   = {436-444},
+  doi     = {10.1038/nature14539},
+  url     = {https://doi.org/10.1038/nature14539}
+}
+
+%==================== 学术会议论文 (inproceedings) ====================%
+
+@inproceedings{he2016resnet,
+  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  title     = {Deep Residual Learning for Image Recognition},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  address   = {Las Vegas, NV},
+  publisher = {IEEE},
+  year      = {2016},
+  pages     = {770-778},
+  doi       = {10.1109/CVPR.2016.90},
+  url       = {https://doi.org/10.1109/CVPR.2016.90}
+}
+
+@inproceedings{vaswani2017attention,
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, {\L}ukasz and Polosukhin, Illia},
+  title     = {Attention Is All You Need},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  address   = {Long Beach, CA},
+  publisher = {Curran Associates, Inc.},
+  year      = {2017},
+  pages     = {5998-6008},
+  url       = {https://proceedings.neurips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html}
+}
+
+%==================== 专著与教材 (book) ====================%
+
+@book{knuth1984texbook,
+  author    = {Knuth, Donald E.},
+  title     = {The {\TeX}book},
+  address   = {Reading, MA},
+  publisher = {Addison-Wesley},
+  year      = {1984}
+}
+
+@book{lamport1994latex,
+  author    = {Lamport, Leslie},
+  title     = {{\LaTeX}: A Document Preparation System},
+  edition   = {2},
+  address   = {Reading, MA},
+  publisher = {Addison-Wesley},
+  year      = {1994}
+}
+
+@book{liu2013latex,
+  author    = {刘海洋},
+  title     = {{\LaTeX}入门},
+  address   = {北京},
+  publisher = {电子工业出版社},
+  year      = {2013}
+}
+
+%==================== 学位论文 (phdthesis / mastersthesis) ====================%
+
+@phdthesis{turing1938systems,
+  author  = {Turing, Alan M.},
+  title   = {Systems of Logic Based on Ordinals},
+  address = {Princeton, NJ},
+  school  = {Princeton University},
+  year    = {1938}
+}
+
+@mastersthesis{shannon1937symbolic,
+  author  = {Shannon, Claude E.},
+  title   = {A Symbolic Analysis of Relay and Switching Circuits},
+  address = {Cambridge, MA},
+  school  = {Massachusetts Institute of Technology},
+  year    = {1938}
+}
+
+%==================== 标准与专利 (standard / patent) ====================%
+
+@standard{gb7714_2015,
+  author    = {全国信息与文献标准化技术委员会},
+  title     = {信息与文献 参考文献著录规则},
+  number    = {GB/T 7714—2015},
+  address   = {北京},
+  publisher = {中国标准出版社},
+  year      = {2015}
+}
+
+@patent{sdust2024patent,
+  author = {张三 and 李四},
+  title  = {一种基于规则引擎的科技论文自动化排版与校验方法},
+  number = {CN118000001A},
+  date   = {2024-05-20}
+}
+
+%==================== 在线电子资源 (online) ====================%
+
+@online{ctex2024gbt7714,
+  author  = {Lee, Zeping},
+  title   = {{gbt7714}: {BibTeX} Implementation of {China's} Bibliography Style Standard {GB/T 7714-2015}},
+  date    = {2024-05-01},
+  urldate = {2025-03-01},
+  url     = {https://github.com/CTeX-org/gbt7714-bibtex-style}
+}

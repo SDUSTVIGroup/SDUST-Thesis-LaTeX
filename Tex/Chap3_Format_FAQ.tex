@@ -1,0 +1,97 @@
+%---------------------------------------------------------------------------%
+%->> Chapter 3: SDUST Formatting Guidelines and FAQ
+%---------------------------------------------------------------------------%
+\chapter{山东科技大学排版规范与常见问题}\label{chap:format_faq}
+\echapter{SDUST Formatting Guidelines and FAQ}
+
+本章总结模板已内置的山东科技大学学位论文核心排版规范，解析双语图清单与表清单的自动生成机制，介绍面向双面打印的分色拆分实用脚本，并对环境配置、编译构建与定稿提交阶段的常见问题提供排查指南。
+
+\bisection{模板内置格式规范核对表}{Built-in Formatting Compliance Checklist}
+
+在提交盲审与终稿归档前，作者通常需逐项核对学院及研究生院的格式审查要点。本模板已在 \texttt{Style/sdustthesis.cls} 与 \texttt{Style/artratex.sty} 中固化了绝大多数版式规则，核心规范项如表~\ref{tab:format_checklist}~所示。
+
+\begin{table}[!htbp]
+    \bicaption{山东科技大学学位论文模板内置格式规范核对表}{Built-in formatting compliance checklist of the SDUST thesis template}
+    \label{tab:format_checklist}
+    \centering
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.22}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{8.0cm}}
+        \toprule
+        审查维度 & 内置规范值 & 实现说明与注意事项 \\
+        \midrule
+        纸张与装订 & A4，默认双面 \texttt{twoside} & 正文第 1 章从奇数页开始，后续章顺接换页；文末以偶数页收尾 \\
+        页面边距 & 前置 2.5/2.0 cm；正文 2.54/2.8 cm & 前置与图表清单采用紧凑边距（上 2.5、下 2、左 2.5、右 2 cm）；正文、参考文献、附录与后置为标准边距（上下 2.54、左右 2.8 cm） \\
+        正文排版 & 宋体小四，行距固定 20 pt & 英文默认 Times New Roman；首行缩进两汉字字符 \\
+        各级标题 & 黑体逐级递减，无「章」字 & 章：黑体小二加粗左对齐；节：黑体小三；小节：黑体四号；四级标题：黑体小四 \\
+        目录体系 & 中英文目录分别独立生成 & 深度默认至一级节（\texttt{tocdepth=1}）；无页码末尾条目由类文件自动追加 \\
+        页码与页眉 & 分区自动切换 & 封面至目录无页眉页码；图表清单与变量表采用居中大写罗马页码；正文含双栏页眉与居中阿拉伯页码 \\
+        图表与算法 & 五号题注，12 pt 固定行距 & 图题置下、表题与算法题置上；表内文字及表头均为五号宋体且表头不加粗；算法采用「章-序」编号（如算法 2-1） \\
+        参考文献 & GB/T 7714-2015 顺序编码上标制 & 五号宋体、20 pt 固定行距；连续区间采用 ASCII 连字符 \texttt{-}；默认隐藏期刊/会议 \texttt{/OL}、URL 与 DOI \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\bisection{图清单与表清单自动生成原理}{Automated Generation of Lists of Figures and Tables}
+
+依据山东科技大学排版规范，学位论文的「图清单」与「表清单」需以\textbf{三列全框线表格}（序号、名称、页码）形式排版，且每个图表需依次列出中文与英文两行记录。标准 \LaTeX{} 的 \verb|\listoffigures| 与 \verb|\listoftables| 默认输出点线目录形式，无法直接满足表格化要求，因此本模板采用 \texttt{latexmkrc} 联合 \texttt{make\_tables.py} 的自动化两阶段机制：
+
+\begin{enumerate}
+    \item \textbf{辅助文件采集与引用隔离}：\texttt{Thesis.tex} 在渲染「图清单」与「表清单」前，先将标准 \verb|\listoffigures| 与 \verb|\listoftables| 放入不可见的 \verb|\vbox| 盒中执行，从而触发 \LaTeX{} 将所有 \verb|\bicaption| 的中英文题注与真实页码写入 \texttt{Thesis.lof} 与 \texttt{Thesis.lot}。执行期间通过 \verb|\let\cite\@gobble| 屏蔽题注中的文献引用，防止图题内引用在正文之前被提前编号。
+    \item \textbf{Python 解析与表格生成}：每次 \texttt{xelatex} 运行结束后，\texttt{latexmkrc} 自动调用 \texttt{make\_tables.py}（自动适配 \texttt{python3} 与 Windows 下的 \texttt{python}）。脚本使用括号平衡解析器提取嵌套花括号内容，自动剔除题注中的 \verb|\cite| 等引用命令及正文排版专用的手动断行符（如 \verb|\capbreak|、\verb|\\|），按图表编号配对中英文行，并输出支持跨页续表的 \texttt{longtable} 源码至 \texttt{custom\_lof.tex} 与 \texttt{custom\_lot.tex}。
+    \item \textbf{按需覆写与二次收敛}：\texttt{make\_tables.py} 仅在生成内容发生变化时才写回磁盘，避免触发无效的循环编译；随后 \texttt{latexmk} 自动执行下一轮 \texttt{xelatex}，将最新表格注入 PDF。
+\end{enumerate}
+
+\noindent\textbf{使用注意事项}：正文插图与表格均应使用 \verb|\bicaption{中文题注}{英文题注}| 以确保中英文成对收录；若长题注需在正文中手动断行，请务必使用 \verb|\capbreak| 而非原生 \verb|\\|；\texttt{custom\_lof.tex} 与 \texttt{custom\_lot.tex} 为编译中间产物，请勿手工修改。
+
+\bisection{论文双面分色打印实用工具}{Duplex Color-and-Monochrome Splitting Utility}
+
+学位论文定稿送印时通常采用双面印刷（\texttt{twoside}），若整本论文按彩色单价计费则开销较高，而仅含少量彩图时若人工逐页核对正反面页码又极易出错。本模板在 \texttt{Tools/split\_color\_bw.py} 中提供了一套面向双面装订的自动分色拆分工具。
+
+\subsection{核心原理与装订约束}
+
+在双面印刷模式下，每张物理纸张承载连续的 2 个 PDF 页面：奇数页为正面（recto），偶数页为反面（verso）。同一张纸的正反两面必须由同一台打印机输出，绝不可拆分到不同副本。脚本借助 \texttt{PyMuPDF} 逐页扫描位图对象（Images）与带填充色的矢量图形（如 TikZ、PGFPlots 绘图），并在\textbf{物理纸张对（paper pair）}粒度执行决策：只要一张纸的正反任一面含图，整张纸归入彩色副本；两面均为纯文字、表格或空白补页时，整张纸归入黑白副本。
+
+\subsection{安装依赖与运行方式}
+
+该脚本依赖 \texttt{pymupdf} 与 \texttt{pikepdf} 两个第三方库，首次使用前安装即可：
+\begin{lstlisting}[language=bash,numbers=none]
+pip install pymupdf pikepdf
+\end{lstlisting}
+
+在项目根目录（已编译生成 \texttt{Thesis.pdf}）下运行：
+\begin{lstlisting}[language=bash,numbers=none]
+# 默认扫描 ./Thesis.pdf，完成后可交互式确认或手动指定彩印 PDF 页码
+python3 Tools/split_color_bw.py
+
+# 非交互批处理模式（直接按自动扫描结果拆分）
+python3 Tools/split_color_bw.py --pdf Thesis.pdf --no-prompt
+\end{lstlisting}
+
+运行完成后，脚本会在 \texttt{output/} 目录下生成三个文件：
+\begin{itemize}
+    \item \texttt{output/Thesis\_color.pdf}：需彩色双面打印的纸张集合；
+    \item \texttt{output/Thesis\_bw.pdf}：需黑白双面打印的纸张集合；
+    \item \texttt{output/Thesis\_assembly.txt}：详细装配清单，记录总页数、彩印节省比例、每张物理纸张对应的原 PDF 页码及打印装订指引。
+\end{itemize}
+
+交互模式下，若希望手动覆盖彩印范围（例如仅彩印特定页所在纸张），可直接输入 \texttt{1, 3, 5-10, 12} 形式的 1-based PDF 页码；直接按回车则沿用自动扫描结果。
+
+\bisection{常见编译与排版问题排查}{Troubleshooting and FAQ}
+
+本节汇总模板使用过程中的高频问题及标准解决方法：
+
+\begin{enumerate}
+    \item \textbf{提示找不到宋体/黑体等字体文件}：通常是因为克隆仓库时未添加递归参数 \texttt{--recursive}，导致 \texttt{Fonts/\allowbreak{}latex-\allowbreak{}chinese-\allowbreak{}fonts/} 目录为空。在仓库根目录运行 \texttt{git submodule update --init --recursive} 后重编即可。
+    \item \textbf{华文新魏（\texttt{STXinwei}）字体加载说明}：本模板已在 \texttt{Fonts/extra/} 目录内置 \texttt{STXINWEI.TTF}，默认直接加载且无任何警告；仅当该文件被手动删除且系统未安装 \texttt{STXinwei} 时，模板才会自动回退至子模块中的隶书。
+    \item \textbf{图清单或表清单空白、条目过旧}：请确认已安装 Python 3 并能通过命令行调用 \texttt{python3}（Windows 为 \texttt{python}），且使用 \texttt{latexmk -pdf Thesis.tex}（或 VS Code 预置配方）而非单次 \texttt{xelatex} 编译。必要时可在终端手动执行 \texttt{python3 make\_tables.py} 检查报错信息。
+    \item \textbf{正文引用出现 \texttt{[?]} 或参考文献列表未更新}：请核对 \verb|\cite{...}| 中的键名与 \texttt{Biblio/ref.bib} 是否完全一致（区分大小写），检查 \texttt{ref.bib} 是否存在缺失逗号或未闭合花括号，然后运行 \texttt{latexmk -C \&\& latexmk -pdf Thesis.tex} 彻底重建。
+    \item \textbf{如何关闭附录部分}：本模板默认包含 \texttt{Tex/Appendix.tex} 示例。若实际论文不含附录，请在 \texttt{Thesis.tex} 中注释 \verb|\appendix| 与附录引入语句，并在类文件 \texttt{Style/\allowbreak{}sdustthesis.cls} 的中英文目录末尾命令中注释「附录 / Appendix」条目即可。
+    \item \textbf{如何切换单面电子阅读版与双面打印版}：在 \texttt{Thesis.tex} 首行修改文档类选项即可：\texttt{twoside} 为默认双面排版；\texttt{oneside} 为单面无空白页模式，适合纯电子阅读；\texttt{print} 为双面印刷模式并自动隐藏全部超链接着色。
+    \item \textbf{「学位论文数据集」中的论文总页数如何填写}：\texttt{Tex/Frontinfo.tex} 默认设置为 \verb|\totalpages{\pageref{LastPage}}|，自动读取正文及后置末页的逻辑页码。若学校归档系统要求填写包含封面、声明、目录与罗马数字前置页在内的 PDF 物理总页数，请在终稿定稿后查看 PDF 阅读器显示的物理页数，并将该字段改为具体整数（如 \verb|\totalpages{120}|）。
+    \item \textbf{如何切回显示期刊/会议 URL、DOI 与 \texttt{/OL} 标识}：在 \texttt{Thesis.tex} 导言区注释 \verb|\renewcommand{\artxbibtexnum}| 对应的 \texttt{nolink} 样式设置行，清理辅助文件并重编即可恢复原版 \texttt{Biblio/\allowbreak{}gbt7714-\allowbreak{}numerical} 样式。
+\end{enumerate}
+
+\bisection{本章小结}{Summary}
+
+本章从格式合规核对、双语图表清单自动化原理、双面分色打印工具以及常见编译排障四个方面完善了模板的工程化使用指南。结合前两章的环境搭建与元素范例，作者可依托本模板高效完成从开题初稿到最终装订归档的全流程学位论文排版工作。

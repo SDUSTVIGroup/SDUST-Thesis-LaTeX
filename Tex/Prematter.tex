@@ -1,0 +1,10 @@
+\chapter*{变量注释表}% 标题不自动添加到目录
+\addcontentsline{toc}{frontmatter}{变量注释表}% 使用 frontmatter 类型添加到中文目录
+\addcontentsline{toe}{frontmatter}{Nomenclature}% 添加到英文目录
+
+\zihao{5}\mdseries\rmfamily% 显式重置为非粗体、宋体
+\nomenclatureheader{\textbf{初现页}}{\textbf{变量}}{\textbf{注释}}
+% 在正文中通过 \newvar{key}{symbol}{description} 注册变量后，
+% 再次编译即可自动在此处按初现顺序生成条目与初现页码；
+% 其中 symbol 为数学内容（无需书写 $...$），后续引用使用 \var{key}。
+\printvartable
